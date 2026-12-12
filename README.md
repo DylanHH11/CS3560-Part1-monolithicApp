@@ -3,6 +3,35 @@
 
 Build a cart from the fixed catalog, generate an immutable pricing quote, and retrieve quotes by customer ID. A single Spring Boot application serves the UI and the two business endpoints. Quotes are stored in memory and cleared on restart.
 
+
+## Fresh checkout and requirements
+
+Install Git, JDK 17 and Maven 3.6.3 or newer. The project was verified with Maven 3.9.11, Microsoft OpenJDK 17.0.21.1 and Spring Boot 3.5.16. Set JAVA_HOME and put Java and Maven on PATH.
+
+```powershell
+git clone https://github.com/DylanHH11/CS3560-Part1-monolithicApp.git
+cd CS3560-Part1-monolithicApp
+java -version
+mvn -version
+mvn clean verify
+java -jar target/cs3560-part1-monolith-1.0.0.jar --server.address=127.0.0.1
+```
+
+Open http://localhost:8080. The last full regression ran 83 tests, with zero failures, errors and skips. Maven downloads dependencies on the first build.
+
+For an error example, after starting the service run:
+
+```powershell
+$invalid = '{"requestId":"bad-sku","customerId":"alice","items":[{"itemId":"SKU-999","quantity":1}]}'
+Invoke-WebRequest -Method Post -Uri http://localhost:8080/api/carts/quotes -ContentType 'application/json' -Body $invalid -SkipHttpErrorCheck
+```
+
+The response is HTTP 404 with code ITEM_NOT_FOUND. PowerShell 7 supports `-SkipHttpErrorCheck`; Windows PowerShell 5 can use `curl.exe` for error responses.
+
+If port 8080 is occupied, stop the other application or start this JAR with `--server.port=8085` and use that port in the browser and API commands. If Maven reports a Java version error, check `java -version`, `mvn -version` and JAVA_HOME. On a first build, confirm Maven can access Maven Central. Quotes are lost when the process stops.
+
+See [requirements](docs/requirements.md), [use cases](docs/use-cases.md), [acceptance criteria](docs/acceptance-criteria.md), [acceptance tests](src/test/java/com/example/pricing/web/QuoteAcceptanceTest.java), [refactoring evidence](docs/refactoring.md), and [technical walkthrough](docs/walkthrough.md).
+
 ### Build and run
 
 From the repository root, use JDK 17 and Maven. The verified build used Microsoft OpenJDK 17.0.21.1, Maven 3.9.11, Spring Boot 3.5.16, and JUnit Jupiter 5.12.2.
