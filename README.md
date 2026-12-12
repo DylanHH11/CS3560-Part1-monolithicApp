@@ -9,10 +9,20 @@ From the repository root, use JDK 17 and Maven. The verified build used Microsof
 
 ```sh
 mvn clean verify
-java -jar target/cs3560-part1-monolith-1.0.0.jar
+java -jar target/cs3560-part1-monolith-1.0.0.jar --server.address=127.0.0.1
 ```
 
-Open [the cart page](http://localhost:8080/). To run only the wired acceptance suite, use `mvn -Dtest=QuoteAcceptanceTest test`. To see the baseline in Git, run `git show initial-llm-baseline`.
+Open the cart on port 8080. To run only the wired acceptance suite, use `mvn -Dtest=QuoteAcceptanceTest test`. To see the baseline in Git, run `git show initial-llm-baseline`. [Cart page](http://localhost:8080/)
+
+On the original Windows workspace, open PowerShell in this repository and use the existing local Java and Maven:
+
+```powershell
+$tools = (Resolve-Path '.dev-tools').Path
+$env:JAVA_HOME = Join-Path $tools 'jdk-17.0.21.1+2'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+& (Join-Path $tools 'apache-maven-3.9.11/bin/mvn.cmd') '-Dmaven.repo.local=.dev-tools/m2' clean verify
+java -jar target/cs3560-part1-monolith-1.0.0.jar --server.address=127.0.0.1
+```
 
 ### Try the API in PowerShell
 

@@ -22,6 +22,7 @@ package application {
  class CheckoutService <<Facade>> {
  +generateQuote(command: QuoteCommand): Quote
  +getQuotes(customerId: String): List<Quote>
+ -buildFulfillmentCost(discountedCost: BigDecimal, request: NormalizedRequest): CostComponent
  }
 }
  package "domain.catalog" {
@@ -45,6 +46,8 @@ package application {
   class CartLine <<record>>
   class NormalizedRequest <<record>> {
    +{static} from(command: QuoteCommand): NormalizedRequest
+   -{static} normalizeItems(items: List<CartLine>): List<CartLine>
+   -{static} normalizePromo(promo: String): String
   }
   class CartContext <<record>>
   class Quote <<record>> {
@@ -119,7 +122,9 @@ package application {
    {abstract} #handle(context: CartContext): CartContext
   }
   class CartValidationHandler
-  class StockValidationHandler
+  class StockValidationHandler {
+   -validateAvailableStock(demand: Map<String, Long>): void
+  }
   class PromoValidationHandler
   ValidationHandler --> "0..1" ValidationHandler : next
   ValidationHandler <|-- CartValidationHandler

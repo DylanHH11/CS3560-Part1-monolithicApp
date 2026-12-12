@@ -18,12 +18,19 @@ public record NormalizedRequest(String requestId, String customerId, List<CartLi
         }
         String requestId = requiredId(command.requestId(), "requestId");
         String customerId = requiredId(command.customerId(), "customerId");
-        if (command.items() == null || command.items().isEmpty()) {
+        List<CartLine> items = normalizeItems(command.items());
+        String promo = normalizePromo(command.promoCode());
+        return new NormalizedRequest(requestId, customerId, items, promo,
+                command.giftWrap(), command.expressShipping());
+    }
+
+    private static List<CartLine> normalizeItems(List<CartLine> items) {
+        if (items == null || items.isEmpty()) {
             throw new InvalidRequestException("At least one cart item is required.");
         }
 
         Map<String, Long> quantities = new TreeMap<>();
-        for (CartLine line : command.items()) {
+        for (CartLine line : items) {
             if (line == null || line.itemId() == null || line.itemId().isBlank()) {
                 throw new InvalidRequestException("Each cart line requires an itemId.");
             }
@@ -32,13 +39,13 @@ public record NormalizedRequest(String requestId, String customerId, List<CartLi
             }
             quantities.merge(line.itemId(), line.quantity(), Math::addExact);
         }
-        List<CartLine> items = quantities.entrySet().stream()
+        return quantities.entrySet().stream()
                 .map(entry -> new CartLine(entry.getKey(), entry.getValue()))
                 .toList();
-        String promo = command.promoCode();
-        promo = promo == null || promo.isBlank() ? null : promo.strip();
-        return new NormalizedRequest(requestId, customerId, items, promo,
-                command.giftWrap(), command.expressShipping());
+    }
+
+    private static String normalizePromo(String promo) {
+        return promo == null || promo.isBlank() ? null : promo.strip();
     }
 
     private static String requiredId(String value, String field) {

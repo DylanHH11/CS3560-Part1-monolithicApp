@@ -33,11 +33,15 @@ public final class StockValidationHandler extends ValidationHandler {
                     demand.merge(sku, Math.multiplyExact(units, line.quantity()), Math::addExact));
         }
 
+        validateAvailableStock(demand);
+        return new CartContext(context.request(), subtotal, weight, demand);
+    }
+
+    private void validateAvailableStock(Map<String, Long> demand) {
         for (Map.Entry<String, Long> entry : demand.entrySet()) {
             if (entry.getValue() > catalog.stockOf(entry.getKey())) {
                 throw new OutOfStockException(entry.getKey());
             }
         }
-        return new CartContext(context.request(), subtotal, weight, demand);
     }
 }

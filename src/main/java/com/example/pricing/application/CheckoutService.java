@@ -92,6 +92,15 @@ public final class CheckoutService {
         BigDecimal subtotal = context.subtotal();
         BigDecimal discount = strategies.select(context).calculateDiscount(subtotal);
         BigDecimal discountedCost = subtotal.subtract(discount);
+        BigDecimal taxableAmount = buildFulfillmentCost(discountedCost, request).getCost();
+        BigDecimal fees = taxableAmount.subtract(discountedCost);
+        BigDecimal tax = taxStrategy.calculateTax(taxableAmount);
+        BigDecimal total = taxableAmount.add(tax).setScale(2, RoundingMode.HALF_UP);
+        return new Quote(UUID.randomUUID(), request.requestId(), request.customerId(), subtotal, discount, fees,
+                tax, total, context.weightKg(), clock.instant());
+    }
+
+    private CostComponent buildFulfillmentCost(BigDecimal discountedCost, NormalizedRequest request) {
         CostComponent cost = new BaseCartCost(discountedCost);
         if (request.giftWrap()) {
             cost = new GiftWrapDecorator(cost, settings.giftWrapFee());
@@ -99,11 +108,6 @@ public final class CheckoutService {
         if (request.expressShipping()) {
             cost = new ExpressShippingDecorator(cost, settings.expressShippingFee());
         }
-        BigDecimal taxableAmount = cost.getCost();
-        BigDecimal fees = taxableAmount.subtract(discountedCost);
-        BigDecimal tax = taxStrategy.calculateTax(taxableAmount);
-        BigDecimal total = taxableAmount.add(tax).setScale(2, RoundingMode.HALF_UP);
-        return new Quote(UUID.randomUUID(), request.requestId(), request.customerId(), subtotal, discount, fees,
-                tax, total, context.weightKg(), clock.instant());
+        return cost;
     }
 }
