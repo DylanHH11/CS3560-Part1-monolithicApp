@@ -60,3 +60,9 @@ The acceptance suite also exercised strict JSON and flag input, safe 500 respons
 
 - Ran PlantUML 1.2025.10 with its bundled Graphviz 2.44.1. From PowerShell, set `$env:PLANTUML_LIMIT_SIZE = '8192'`, then run `java -jar .dev-tools/plantuml-1.2025.10.jar -charset UTF-8 -failfast2 -tpng -o diagrams 'docs/*.puml'`. All four PNGs were rendered and opened. The class diagram is wide and benefits from zooming for individual class names. Earlier layout and clipping failures are in the [prompt log](prompts.md).
 - The verified baseline commit is named by `initial-llm-baseline`. The original design commit remains `f6cb2108f3cf90cacffb5ef9a9f49946fcd03c11`. No observed normative specification deviations. The separate primary-course rubric, Stage 05 refactoring, Stage 06 walkthrough and publication remain outside this checkpoint.
+
+## Stage 05 regression and personal verification
+
+The student reported baseline BUNDLE-100 gift wrap at $122.31, identical replay, conflict 409, mouse $32.48, nested bundle $153.15, correct regional history and validation errors. Exact personal audit counts and missing or empty customer history were not supplied. Post-refactor clean verify passed 83 tests. An isolated HTTP smoke returned 200 and $122.31 for the bundle, with one matching history entry.
+
+All reported regression tests had zero failures, errors and skips. Source hashes matched the isolated build copy. Browser checks were performed at baseline; a post-refactoring browser check remains unverified. The existing baseline processes and Kafka offsets were preserved.
