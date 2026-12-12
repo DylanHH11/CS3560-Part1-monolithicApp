@@ -67,3 +67,11 @@ The attached design files were read as project input. The user explicitly select
 - Implemented pure domain ports, models, pricing, catalog and validation. Seed data lives in package-private `SeededCatalog`; the later configuration bean uses it. Normalization stores quantities as `long`. No business-rule deviation observed.
 - `mvn -B -ntp -Dmaven.repo.local=.dev-tools/m2 dependency:go-offline` succeeded. An initial offline `test` exited 1 for uncached managed dependencies. Online `test` downloaded the missing artifacts and passed. A subsequent restricted recompile failed closing a JAR resource; an approved offline rerun and an approved online `clean test` succeeded. Final Stage 01 gate recompiled 42 main files and ran 18 tests in four classes, with zero failures, errors or skips. An `rg` import scan found only JDK and internal domain imports in the domain.
 - Commit: `Implement pricing domain and pattern foundations` (recorded in Git history). Application, HTTP and runtime verification are later checkpoints.
+
+### Stage 02
+
+- Prompt: `docs/agent-prompts/02-stage.md` at the design commit, with architecture, business rules, sequence diagram, acceptance criteria and testing plan as inputs.
+- Stage 01 checkpoint: `1716b9f2280dd97110bd3a311c85d8d387418f4a`.
+- Wired the facade, Clock, validation, strategies, ConcurrentHashMap adapter, configuration and Spring publisher/listener. Kept history ordering in the adapter and left precedence in the facade. Quoted decimal configuration values to preserve decimal scale on binding. Escaped line breaks in audit IDs for the log. No observed business-rule deviation.
+- `mvn -o -B -ntp -Dmaven.repo.local=.dev-tools/m2 clean test` exited 0 using the repository-local tooling with approved execution. 33 tests in seven classes passed, zero failures/errors/skips. Six expected startup failures were asserted in configuration tests. Audit output was captured from the real listener and counted once across an identical replay. Concurrent tests synchronized before insertion and verified one atomic winner and one event. The validation race test proved a failed validation rechecks a concurrently committed ID.
+- Commit: `Wire checkout, atomic storage, and audit events` (recorded in Git history). HTTP/UI and runtime verification are later checkpoints.

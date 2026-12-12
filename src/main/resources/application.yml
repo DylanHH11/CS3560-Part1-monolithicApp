@@ -1,0 +1,13 @@
+server:
+  port: 8080
+  error:
+    include-stacktrace: never
+    include-exception: false
+    include-message: never
+
+pricing:
+  tax-rate: '0.0825'
+  bulk-threshold: '100.00'
+  bulk-discount-rate: '0.10'
+  gift-wrap-fee: '4.99'
+  express-shipping-fee: '14.99'
