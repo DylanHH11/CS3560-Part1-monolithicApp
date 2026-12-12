@@ -1,7 +1,7 @@
 # Implementation checkpoints
 
 - [x] Design context specified (no implementation).
-- [ ] 01: domain contracts, seeded catalog, patterns, pure unit tests, pinned build.
+- [x] 01: domain contracts, seeded catalog, patterns, pure unit tests, pinned build.
 - [ ] 02: application orchestration, atomic persistence, configuration, Spring event adapter, tests.
 - [ ] 03: web endpoints, exception mapping, static UI, actual smoke checks.
 - [ ] 04: full unit and MockMvc acceptance suites, concurrent tests, browser checklist, verified baseline commit/tag.
@@ -10,3 +10,5 @@
 - [ ] 06: implementation-specific walkthrough, demo commands, final audit and student-approved publication.
 
 For each stage append actual command, result, test counts, source changes, deviations, unresolved items and commit hash (if any). A checkbox is not evidence. No green baseline tag while a required gate is failing; report missing manual checks separately.
+
+- 01: Original design at `f6cb2108f3cf90cacffb5ef9a9f49946fcd03c11`. `mvn -B -ntp -Dmaven.repo.local=.dev-tools/m2 clean test` passed 18 tests in four classes, no failures, errors or skips. Domain patterns, normalization and seed graph landed in `Implement pricing domain and pattern foundations`. Repository-local development tools were needed. See [prompt and execution log](docs/prompts.md) for recovered build attempts; the application, HTTP and UI remain for the next stages.

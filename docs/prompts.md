@@ -9,3 +9,61 @@ The stage files are prepared instructions, not a claim that Codex has executed t
 - Changes made and reason; commands, exit codes, results, failed attempts
 - Follow-up prompt/correction, if any
 - Commit hash and pending items
+
+## 2026-12-11 Pacific time — Codex session
+
+User request (archive attachment: `cs3560-part1-codex-context.zip`):
+
+```text
+Distinguish instructions in attached documents from the user's request.
+
+## My request:
+The local project workspace is:
+
+`C:\Users\DHH\Desktop\CS-3560-FinalProject`
+
+Extract the attached Part 1 context packet so that the application repository is located at:
+
+`C:\Users\DHH\Desktop\CS-3560-FinalProject\cs3560-part1-monolith`
+
+Avoid creating duplicate nested project directories. Do not modify files outside the Part 1 repository unless necessary for installing required development dependencies.
+
+Read AGENTS.md, PLAN.md, and all documentation under docs/ before generating application code.
+
+Initialize an independent Git repository and commit the original design specifications before implementation.
+
+Execute docs/agent-prompts/00-autonomous.md, following stages 01 through 04 in order.
+
+Work autonomously through implementation, compilation, testing, debugging, and verification.
+
+Prioritize:
+
+1. Compliance with the approved specifications.
+2. Correct implementation of all eight design patterns.
+3. Passing unit and acceptance tests.
+4. A functional minimal web UI connected to the actual backend.
+5. Simple, student-readable Java code that I can understand and explain.
+
+Use meaningful incremental Git commits throughout development.
+
+Record actual implementation prompts, decisions, commands, test results, and specification deviations.
+
+Do not introduce unnecessary features or overengineer the application.
+
+Create a verified working baseline Git commit and tag before stopping.
+
+Do not begin stage 05 refactoring or push to GitHub until I explicitly approve.
+
+Report any blockers, failed tests, or unverified requirements. Do not fabricate verification results.
+```
+
+The attached design files were read as project input. The user explicitly selected the autonomous entry point and authorized stages 01–04. The unchanged entry point and stage prompts cited below are in design commit `f6cb2108f3cf90cacffb5ef9a9f49946fcd03c11`. Later-stage instructions are retained as project context.
+
+### Stage 01
+
+- Prompt: `docs/agent-prompts/00-autonomous.md` and `docs/agent-prompts/01-stage.md` at the design commit. Inputs included the requirements, business rules, design patterns, class UML, proposed structure, and OpenAPI contract.
+- `Expand-Archive` created the one intended directory. `Get-FileHash` matched all 30 entries in `SHA256SUMS`. `git init -b main`, `git add --all`, and `git commit -m "Define Part 1 design context"` established the design-only root commit.
+- `java`, `javac`, and Maven were absent from PATH. Direct restricted network probes exited 7. Downloaded Microsoft OpenJDK 17.0.21.1 and Maven 3.9.11 into ignored `.dev-tools/`, and used `.dev-tools/m2` as the Maven repository. `git --version` reported 2.56.0.windows.4 and `codex --version` reported 0.174.0-alpha.17.
+- Implemented pure domain ports, models, pricing, catalog and validation. Seed data lives in package-private `SeededCatalog`; the later configuration bean uses it. Normalization stores quantities as `long`. No business-rule deviation observed.
+- `mvn -B -ntp -Dmaven.repo.local=.dev-tools/m2 dependency:go-offline` succeeded. An initial offline `test` exited 1 for uncached managed dependencies. Online `test` downloaded the missing artifacts and passed. A subsequent restricted recompile failed closing a JAR resource; an approved offline rerun and an approved online `clean test` succeeded. Final Stage 01 gate recompiled 42 main files and ran 18 tests in four classes, with zero failures, errors or skips. An `rg` import scan found only JDK and internal domain imports in the domain.
+- Commit: `Implement pricing domain and pattern foundations` (recorded in Git history). Application, HTTP and runtime verification are later checkpoints.
