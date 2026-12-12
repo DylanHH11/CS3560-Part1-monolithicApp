@@ -63,7 +63,7 @@ else structurally valid
      Errors --> Browser : 400 INVALID_PROMO
     else valid
      Promo --> Service : validated CartContext
-     Service -> Selector : select eligible creator
+     Service -> Selector : select(validated context)
      Selector -> Creator : createStrategy()
      Creator --> Selector : concrete DiscountStrategy
      Selector --> Service : strategy

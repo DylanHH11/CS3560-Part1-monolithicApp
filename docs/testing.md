@@ -21,7 +21,7 @@ Java 17, JUnit Jupiter, Spring Boot Test, MockMvc. Use `*Test` and `*AcceptanceT
 ## Acceptance test mapping
 Use `@SpringBootTest` + `@AutoConfigureMockMvc` with actual CheckoutService, catalog, strategies, event publisher and in-memory store. No mocked business path. Test-only controllable Clock bean (`@Primary` or equivalent); advance deterministically for AC-6 and test equal timestamps. Isolate each scenario with fresh context (`@DirtiesContext` per method or equivalent genuine reset of store and recorded events); do not expose production reset endpoints. Capture events via `@RecordApplicationEvents` or test listener with isolation. Verify stored counts via store/history; assert error body code/message and no stack traces.
 
-| Test method (proposed) | Criteria |
+| Implemented test method in `QuoteAcceptanceTest` | Criteria |
 |---|---|
 | ac1_bundleWithGiftWrap | AC-1 |
 | ac2_mouseWithoutExtras | AC-2 |
@@ -36,13 +36,14 @@ Additional wired cases: nested bundle both services, eligible/ineligible BULK10,
 
 ## Browser smoke checklist (manual, not a substitute for tests)
 Start app locally, open http://localhost:8080, verify five entries and editable IDs. Use clean state or new customer IDs.
-- [ ] alice + fresh ID, one BUNDLE-100, gift wrap -> status 200, AC-1 breakdown.
-- [ ] Repeat without edits -> status 200, original quote ID/time; history contains only one.
-- [ ] Change quantity with same ID -> 409 REQUEST_ID_CONFLICT; history unchanged.
-- [ ] New ID, valid cart with SAVE99 -> 400 INVALID_PROMO, no new quote.
-- [ ] New ID, valid mouse cart -> 200 AC-2; retrieve alice history newest first; create bob quote and confirm isolation.
-- [ ] Confirm actual status and backend error code/message, no client-side business math; network errors do not show fake status.
-Record actual browser/version, date, observed statuses and failures. If browser unavailable, mark unverified for student to execute.
+- [x] alice + fresh ID, one BUNDLE-100, gift wrap -> status 200, AC-1 breakdown.
+- [x] Repeat without edits -> status 200, original quote ID/time; history contains only one.
+- [x] Change quantity with same ID -> 409 REQUEST_ID_CONFLICT; history unchanged.
+- [x] New ID, valid cart with SAVE99 -> 400 INVALID_PROMO, no new quote.
+- [x] New ID, valid mouse cart -> 200 AC-2; retrieve alice history newest first; create bob quote and confirm isolation.
+- [x] Confirm actual status and backend error code/message, no client-side business math; network errors do not show fake status.
+
+See the [observed browser results](evidence.md) from December 11, 2026 (Pacific time). Stage 04 used the ChatGPT in-app browser, with Chromium reporting `Chrome/158.0.0.0` in the local access log.
 
 ## Gates
 Compile/package, `mvn clean verify`, live server curl/PowerShell smoke, browser checks; preserve logs or concise actual outputs in docs/evidence.md, distinguishing executed and pending. Re-run all relevant gates after refactoring; no weakened assertions.

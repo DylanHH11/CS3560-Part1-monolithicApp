@@ -115,6 +115,7 @@ components:
           type: integer
           minimum: 1
           maximum: 100
+          description: Use a JSON integer token. Quoted numbers and decimal tokens such as 1.0 are rejected.
     QuoteRequest:
       type: object
       additionalProperties: false
@@ -136,9 +137,11 @@ components:
         giftWrap:
           type: boolean
           default: false
+          description: Omit for false. Explicit null is invalid.
         expressShipping:
           type: boolean
           default: false
+          description: Omit for false. Explicit null is invalid.
     Money:
       type: number
       minimum: 0

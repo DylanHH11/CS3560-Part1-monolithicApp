@@ -7,7 +7,7 @@ node "Browser (presentation only)" as Browser {
 node "Single Spring Boot JVM :8080" as App {
  component "Static resources /" as Static
  package web {
-  component "CartController\nGlobalExceptionHandler" as Web
+  component "CartController\nGlobalExceptionHandler\nQuoteJsonConfig" as Web
  }
  package application {
   component "CheckoutService\nFacade" as Service
@@ -21,7 +21,7 @@ node "Single Spring Boot JVM :8080" as App {
   component "InMemoryQuoteStore" as Mem
   component "SpringQuoteEventPublisher" as Spring
   component "QuoteAuditListener" as Audit
-  component "ApplicationConfig / PricingProperties" as Config
+  component "ApplicationConfig / PricingProperties\nSeededCatalog" as Config
  }
  database "ConcurrentHashMap\n(in-process memory only)" as Map
 }

@@ -1,6 +1,6 @@
 # Demonstration plan (verify commands against final code)
 
-Start with `mvn clean verify`, `mvn spring-boot:run`; open http://localhost:8080. Use browser for live demonstration. Run from fresh state or unique demo IDs. No need for API tool, but example JSON below can be used with curl/Postman if desired.
+Run `mvn clean verify`, then `java -jar target/cs3560-part1-monolith-1.0.0.jar` and open http://localhost:8080. Use a fresh server or unique demo IDs. The same example can be sent with PowerShell as shown in the [README](../README.md).
 
 POST /api/carts/quotes, Content-Type: application/json:
 ```json

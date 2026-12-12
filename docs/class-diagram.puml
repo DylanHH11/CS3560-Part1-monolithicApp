@@ -1,5 +1,6 @@
 @startuml
 skinparam classAttributeIconSize 0
+skinparam groupInheritance 3
 hide empty members
 package web {
  class CartController {
@@ -11,6 +12,7 @@ package web {
  class QuoteResponse <<record>>
  class ApiError <<record>>
  class GlobalExceptionHandler
+ class QuoteJsonConfig
  QuoteRequest *-- "1..*" CartItemRequest
  CartController ..> QuoteRequest
  CartController ..> QuoteResponse
@@ -22,8 +24,7 @@ package application {
  +getQuotes(customerId: String): List<Quote>
  }
 }
-package domain {
- package catalog {
+ package "domain.catalog" {
   interface CatalogItem <<Component>> {
   +getSku(): String
   +getName(): String
@@ -39,14 +40,14 @@ package domain {
   ProductBundle o-- "1..*" CatalogItem : immutable children
   ProductCatalog o-- "5" CatalogItem : seeded entries
  }
- package model {
+ package "domain.model" {
   class QuoteCommand <<record>>
   class CartLine <<record>>
   class NormalizedRequest <<record>> {
    +{static} from(command: QuoteCommand): NormalizedRequest
   }
   class CartContext <<record>>
-  class Quote <<immutable>> {
+  class Quote <<record>> {
    quoteId: UUID
    requestId: String
    customerId: String
@@ -65,8 +66,8 @@ package domain {
   StoredQuote *-- NormalizedRequest
   StoredQuote *-- Quote
  }
- package pricing {
-  class PricingSettings <<immutable>>
+ package "domain.pricing" {
+  class PricingSettings <<record>>
   interface DiscountStrategy <<Strategy>> {
   +calculateDiscount(subtotal: BigDecimal): BigDecimal
   }
@@ -87,7 +88,9 @@ package domain {
   class NoDiscountCreator
   class BulkDiscountCreator
   class PromoDiscountCreator
-  class PricingStrategySelector
+  class PricingStrategySelector {
+   +select(context: CartContext): DiscountStrategy
+  }
   DiscountCreator <|-- NoDiscountCreator
   DiscountCreator <|-- BulkDiscountCreator
   DiscountCreator <|-- PromoDiscountCreator
@@ -96,8 +99,6 @@ package domain {
   BulkDiscountCreator ..> BulkDiscount : creates
   PromoDiscountCreator ..> PromoDiscount : creates
   PricingStrategySelector --> "3" DiscountCreator : selects
-  BulkDiscountCreator --> PricingSettings
-  PromoDiscountCreator --> PricingSettings
   interface CostComponent <<Component>> {
     +getCost(): BigDecimal
     +getDescription(): String
@@ -112,7 +113,7 @@ package domain {
   CostDecorator <|-- GiftWrapDecorator
   CostDecorator <|-- ExpressShippingDecorator
  }
- package validation {
+ package "domain.validation" {
   abstract class ValidationHandler <<Chain of Responsibility>> {
    +validate(context: CartContext): CartContext
    {abstract} #handle(context: CartContext): CartContext
@@ -125,10 +126,8 @@ package domain {
   ValidationHandler <|-- StockValidationHandler
   ValidationHandler <|-- PromoValidationHandler
   StockValidationHandler --> ProductCatalog
-  PromoValidationHandler --> PricingSettings
-  ValidationHandler ..> CartContext
  }
- package port {
+ package "domain.port" {
   interface QuoteStore <<Target>> {
    +findByRequestId(requestId: String): Optional<StoredQuote>
    +saveIfAbsent(candidate: StoredQuote): Optional<StoredQuote>
@@ -138,10 +137,10 @@ package domain {
     +publish(event: QuoteGeneratedEvent)
   }
  }
- package event {
+ package "domain.event" {
   class QuoteGeneratedEvent <<immutable event>>
  }
- package exception {
+ package "domain.exception" {
   class DomainException
   class InvalidRequestException
   class ItemNotFoundException
@@ -154,7 +153,6 @@ package domain {
   DomainException <|-- InvalidPromoException
   DomainException <|-- RequestIdConflictException
  }
-}
 package infrastructure {
  class InMemoryQuoteStore <<Adapter>>
  class SpringQuoteEventPublisher <<Publisher adapter>>
@@ -163,40 +161,29 @@ package infrastructure {
  }
  class PricingProperties
  class ApplicationConfig
+ class SeededCatalog
 }
 class "ConcurrentHashMap<String, StoredQuote>" as CHM <<JDK adaptee>>
 interface "ApplicationEventPublisher" as SpringPublisher <<Spring>>
 class Clock <<JDK>>
 CartController --> CheckoutService
-CartController ..> QuoteCommand
-GlobalExceptionHandler ..> DomainException
 CheckoutService --> ValidationHandler : chain head
 CheckoutService --> PricingStrategySelector
 CheckoutService --> TaxStrategy
 CheckoutService ..> CostComponent
-CheckoutService ..> BaseCartCost
-CheckoutService ..> GiftWrapDecorator
-CheckoutService ..> ExpressShippingDecorator
 CheckoutService --> QuoteStore
 CheckoutService --> QuoteEventPublisher
 CheckoutService --> Clock
-CheckoutService --> PricingSettings
-CheckoutService ..> NormalizedRequest
-CheckoutService ..> StoredQuote
-QuoteStore ..> StoredQuote
-QuoteEventPublisher ..> QuoteGeneratedEvent
 QuoteStore <|.. InMemoryQuoteStore
 InMemoryQuoteStore *-- CHM
 QuoteEventPublisher <|.. SpringQuoteEventPublisher
 SpringQuoteEventPublisher --> SpringPublisher
 SpringPublisher ..> QuoteAuditListener : event dispatch
 QuoteAuditListener ..> QuoteGeneratedEvent : @EventListener
-ApplicationConfig ..> CheckoutService : wires
 ApplicationConfig ..> PricingProperties
 PricingProperties ..> PricingSettings : binds / validates
-ApplicationConfig ..> ValidationHandler : wires chain
-ApplicationConfig ..> ProductCatalog : seeds
-note bottom of domain
-Pure Java; no Spring, HTTP or persistence implementation imports.
-end note
+ApplicationConfig ..> SeededCatalog : creates via
+PricingStrategySelector -[hidden]down-> ValidationHandler
+ValidationHandler -[hidden]down-> DomainException
+DomainException -[hidden]down-> QuoteCommand
 @enduml

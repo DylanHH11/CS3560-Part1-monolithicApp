@@ -1,21 +1,38 @@
 # CS 3560 Final Project — Part 1
 ## E-Commerce Cart and Pricing Engine
 
-Design-only context packet, revised to include the student's static browser UI and exactly two business endpoints. No Java application has been implemented in this packet.
+Build a cart from the fixed catalog, generate an immutable pricing quote, and retrieve quotes by customer ID. A single Spring Boot application serves the UI and the two business endpoints. Quotes are stored in memory and cleared on restart.
 
-### Architecture and scope
-One Spring Boot 3.x monolith on Java 17, Maven, port 8080; seeded catalog, in-memory immutable quotes, eight design patterns, plain HTML/CSS/JS served by Spring. No purchase or inventory decrement. No database, authentication or external API.
+### Build and run
 
-### Start with Codex
-Extract this directory into a development workspace. Open a terminal here. Verify `java -version`, `javac -version`, `mvn -version`, `git --version`, `codex --version`. Initialize Git if this is a new repo (`git init -b main`, `git add .`, `git commit -m "Define Part 1 design context"`). Run `codex` and paste:
+From the repository root, use JDK 17 and Maven. The verified build used Microsoft OpenJDK 17.0.21.1, Maven 3.9.11, Spring Boot 3.5.16, and JUnit Jupiter 5.12.2.
 
-> Read AGENTS.md, PLAN.md and all docs/. Execute docs/agent-prompts/00-autonomous.md through stages 01–04. Implement and verify Part 1 according to the current specifications. Record actual evidence, preserve a verified baseline commit and tag, and stop before refactoring or pushing. Report any failed or unverified gate.
+```sh
+mvn clean verify
+java -jar target/cs3560-part1-monolith-1.0.0.jar
+```
 
-### Reading order
-1. `docs/requirements.md`, `docs/business-rules.md`, `docs/architecture.md`, `docs/ui.md`
-2. `docs/design-patterns.md`, `docs/structure.txt`, four `docs/*.puml` diagrams
-3. `docs/use-cases.md`, `docs/acceptance-criteria.md`, `docs/openapi.yaml`, `docs/testing.md`
-4. `docs/agent-prompts/`, `docs/prompts.md`, `docs/refactoring.md`, `docs/demo.md`
+Open [the cart page](http://localhost:8080/). To run only the wired acceptance suite, use `mvn -Dtest=QuoteAcceptanceTest test`. To see the baseline in Git, run `git show initial-llm-baseline`.
 
-### Expected commands after implementation (not executed here)
-`mvn clean verify`, `mvn spring-boot:run`, then open http://localhost:8080. Codex must replace this section with verified instructions, chosen pinned versions, test commands, pattern source locations, UML image links, and API examples. For final publication, student approves changes and pushes a public repository; verify anonymously accessible links. Original rubric/lecture summary supplied by student requires unit and acceptance tests, diagrams plus rendered images, staged prompts, real refactoring and a combined video (each segment strictly under 10 minutes).
+### Try the API in PowerShell
+
+```powershell
+$base = 'http://localhost:8080'
+$request = @{
+    requestId = 'demo-001'
+    customerId = 'alice'
+    items = @(@{ itemId = 'BUNDLE-100'; quantity = 1 })
+    giftWrap = $true
+}
+$body = $request | ConvertTo-Json -Depth 4
+Invoke-RestMethod -Method Post -Uri "$base/api/carts/quotes" -ContentType 'application/json' -Body $body
+Invoke-RestMethod -Uri "$base/api/quotes?customerId=alice"
+```
+
+This quote totals $122.31 and weighs 1.2 kg. Resubmit the same request to see the original quote ID and creation time. Change the quantity and retain `demo-001` to see HTTP 409. Use a fresh request ID to generate a different quote. See the [OpenAPI contract](docs/openapi.yaml) and [demo scenarios](docs/demo.md).
+
+### Design and verification
+
+- Follow `CartController.generateQuote` into `CheckoutService.generateQuote` to trace normalization, validation, pricing, storage, and audit publication. See all eight [pattern source locations](docs/design-patterns.md#implementation-locations).
+- UML source and PNG: [architecture](docs/architecture.puml) · [PNG](docs/diagrams/architecture.png), [class](docs/class-diagram.puml) · [PNG](docs/diagrams/class-diagram.png), [sequence](docs/sequence-diagram.puml) · [PNG](docs/diagrams/sequence-diagram.png), [use case](docs/use-case-diagram.puml) · [PNG](docs/diagrams/use-case-diagram.png).
+- The baseline includes [test evidence and AC mappings](docs/evidence.md), the [implementation prompt log](docs/prompts.md), and [stage checkpoints](PLAN.md). `SHA256SUMS` describes the original packet in design commit `f6cb210`.

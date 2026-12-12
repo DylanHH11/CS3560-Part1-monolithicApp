@@ -1,10 +1,10 @@
-Proposed source tree (no implementation included; package root com.example.pricing)
+Implemented source tree (package root com.example.pricing)
 pom.xml
 src/main/java/com/example/pricing/
   PricingApplication.java
   web/
     CartController.java, QuoteRequest.java, CartItemRequest.java, QuoteResponse.java
-    ApiError.java, GlobalExceptionHandler.java
+    ApiError.java, GlobalExceptionHandler.java, QuoteJsonConfig.java
   application/
     CheckoutService.java
   domain/
@@ -22,13 +22,14 @@ src/main/java/com/example/pricing/
   infrastructure/
     persistence/ InMemoryQuoteStore.java
     event/ SpringQuoteEventPublisher.java, QuoteAuditListener.java
-    config/ PricingProperties.java, ApplicationConfig.java
+    config/ PricingProperties.java, ApplicationConfig.java, SeededCatalog.java
 src/main/resources/
   application.yml
   static/index.html, static/style.css, static/app.js
 src/test/java/com/example/pricing/
-  domain/... *Test.java
-  application/... *Test.java
-  infrastructure/... *Test.java
+  domain/model/ NormalizedRequestTest.java
+  domain/pricing/ PricingTest.java
+  infrastructure/config/ ApplicationConfigTest.java, CheckoutServiceTest.java,
+    SeededCatalogTest.java, ValidationChainTest.java
+  infrastructure/persistence/ InMemoryQuoteStoreTest.java
   web/ QuoteAcceptanceTest.java
-  ... additional acceptance/concurrency/config tests as needed
