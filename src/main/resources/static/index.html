@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart Pricing Engine</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <h1>Cart Pricing Engine</h1>
+      <p>Build a cart, generate a quote, and look up quotes by customer ID.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="cart-heading">
+        <h2 id="cart-heading">Cart</h2>
+        <form id="cart-form">
+          <div class="field">
+            <label for="customer-id">Customer ID</label>
+            <input id="customer-id" type="text" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="request-id">Request ID</label>
+            <div class="request-field">
+              <input id="request-id" type="text" autocomplete="off">
+              <button id="new-id" type="button" class="secondary">Generate New ID</button>
+            </div>
+          </div>
+
+          <table class="catalog">
+            <caption>Catalog</caption>
+            <thead>
+              <tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Quantity</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><label for="sku-100">Keyboard <small>SKU-100</small></label></th>
+                <td>$60.00</td>
+                <td><input id="sku-100" data-item="SKU-100" type="number" min="0" max="100" step="1" placeholder="0"></td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="sku-200">Mouse <small>SKU-200</small></label></th>
+                <td>$30.00</td>
+                <td><input id="sku-200" data-item="SKU-200" type="number" min="0" max="100" step="1" placeholder="0"></td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="sku-300">Cable <small>SKU-300</small></label></th>
+                <td>$15.00</td>
+                <td><input id="sku-300" data-item="SKU-300" type="number" min="0" max="100" step="1" placeholder="0"></td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="bundle-100">Keyboard + two mice <small>BUNDLE-100</small></label></th>
+                <td>$120.00</td>
+                <td><input id="bundle-100" data-item="BUNDLE-100" type="number" min="0" max="100" step="1" placeholder="0"></td>
+              </tr>
+              <tr>
+                <th scope="row"><label for="bundle-200">BUNDLE-100 + cable <small>BUNDLE-200</small></label></th>
+                <td>$135.00</td>
+                <td><input id="bundle-200" data-item="BUNDLE-200" type="number" min="0" max="100" step="1" placeholder="0"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="field">
+            <label for="promo-code">Promo code <small>(optional)</small></label>
+            <input id="promo-code" type="text" autocomplete="off">
+          </div>
+          <fieldset>
+            <legend>Optional services</legend>
+            <label><input id="gift-wrap" type="checkbox"> Gift wrap</label>
+            <label><input id="express-shipping" type="checkbox"> Express shipping</label>
+          </fieldset>
+          <button id="generate-quote" type="submit">Generate Quote</button>
+        </form>
+      </section>
+
+      <section class="panel quote-panel" aria-labelledby="quote-heading">
+        <h2 id="quote-heading">Quote details</h2>
+        <p id="quote-status" class="status" role="status">Submit a cart to see its quote.</p>
+        <dl id="quote-breakdown" hidden></dl>
+      </section>
+    </div>
+
+    <section class="panel history-panel" aria-labelledby="history-heading">
+      <div class="section-header">
+        <h2 id="history-heading">Quote history</h2>
+        <button id="load-history" type="button" class="secondary">Load Customer History</button>
+      </div>
+      <p id="history-status" class="status" role="status"></p>
+      <div class="table-scroll">
+        <table id="history-table" hidden>
+          <thead>
+            <tr><th scope="col">Quote ID</th><th scope="col">Request ID</th><th scope="col">Created (UTC)</th><th scope="col">Total</th></tr>
+          </thead>
+          <tbody id="history-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
