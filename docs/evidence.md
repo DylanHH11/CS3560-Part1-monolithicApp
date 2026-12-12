@@ -65,4 +65,13 @@ The acceptance suite also exercised strict JSON and flag input, safe 500 respons
 
 The student reported baseline BUNDLE-100 gift wrap at $122.31, identical replay, conflict 409, mouse $32.48, nested bundle $153.15, correct regional history and validation errors. Exact personal audit counts and missing or empty customer history were not supplied. Post-refactor clean verify passed 83 tests. An isolated HTTP smoke returned 200 and $122.31 for the bundle, with one matching history entry.
 
-All reported regression tests had zero failures, errors and skips. Source hashes matched the isolated build copy. Browser checks were performed at baseline; a post-refactoring browser check remains unverified. The existing baseline processes and Kafka offsets were preserved.
+All reported regression tests had zero failures, errors and skips. Source hashes matched the isolated build copy. Baseline browser checks are recorded above; the student subsequently completed post-refactoring browser checks as recorded below. The existing baseline processes and Kafka offsets were preserved.
+
+## Student post-refactoring browser verification — December 11, 2026
+
+The student reported these personal observations between approximately 21:09 and 21:16 Pacific time using the verified refactored JAR in `stage05-verified-59f96c51`.
+
+- Request `final-001` returned HTTP 200, total $122.31 and weight 1.2 kg. Identical replay and replay with a normalized customer ID preserved the original quote. Changing the request under the same ID returned HTTP 409.
+- Request `final-002` returned HTTP 200 for the nested bundle with BULK10 and both services, total $153.15 and weight 1.3 kg.
+- An aggregate stock violation returned HTTP 400 `OUT_OF_STOCK` for SKU-200. History contained exactly the two successful quotes, newest first.
+- The terminal showed exactly two `QuoteAuditListener` insertion events.
