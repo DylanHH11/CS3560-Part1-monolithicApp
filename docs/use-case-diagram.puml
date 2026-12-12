@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+actor Customer
+rectangle "E-Commerce Cart and Pricing Engine" {
+ usecase "UC-1 Construct cart" as UC1
+ usecase "UC-2 Generate quote" as UC2
+ usecase "UC-3 Validate cart" as UC3
+ usecase "UC-4 Calculate pricing" as UC4
+ usecase "UC-5 Audit new quote" as UC5
+ usecase "UC-6 Retrieve customer history" as UC6
+ usecase "Return original quote" as Replay
+ usecase "Reject invalid / conflicting request" as Reject
+}
+Customer -- UC1
+Customer -- UC2
+Customer -- UC6
+UC2 ..> UC3 : <<include>>\n[new request]
+UC2 ..> UC4 : <<include>>\n[valid new request]
+UC5 ..> UC2 : <<extend>>\n[new insertion]
+Replay ..> UC2 : <<extend>>\n[identical request ID + data]
+Reject ..> UC2 : <<extend>>\n[400 / 404 / 409]
+note bottom of UC2
+No inventory decrement.
+Replay bypasses validation/pricing for new quotes.
+end note
+@enduml

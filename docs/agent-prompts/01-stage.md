@@ -1,0 +1,2 @@
+# Stage 01 — Domain and build
+Inputs: requirements, business-rules, design-patterns, class UML, structure, contract. Create pinned Java 17 Maven/Spring Boot project, pure domain catalog/models/strategies/decorators/creators/chain/ports/events/exceptions. Seed graph through infrastructure wiring as needed. Validate domain invariants and pricing settings, write focused JUnit tests. No REST/controller implementation yet. Compile and run applicable tests; inspect domain imports, log actual results and deviations, update PLAN.

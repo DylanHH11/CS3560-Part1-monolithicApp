@@ -1,0 +1,202 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+package web {
+ class CartController {
+ +generateQuote(request: QuoteRequest): QuoteResponse
+ +getQuotes(customerId: String): List<QuoteResponse>
+ }
+ class QuoteRequest <<record>>
+ class CartItemRequest <<record>>
+ class QuoteResponse <<record>>
+ class ApiError <<record>>
+ class GlobalExceptionHandler
+ QuoteRequest *-- "1..*" CartItemRequest
+ CartController ..> QuoteRequest
+ CartController ..> QuoteResponse
+ GlobalExceptionHandler ..> ApiError
+}
+package application {
+ class CheckoutService <<Facade>> {
+ +generateQuote(command: QuoteCommand): Quote
+ +getQuotes(customerId: String): List<Quote>
+ }
+}
+package domain {
+ package catalog {
+  interface CatalogItem <<Component>> {
+  +getSku(): String
+  +getName(): String
+  +getPrice(): BigDecimal
+  +getWeight(): BigDecimal
+  +leafRequirements(): Map<String, Long>
+  }
+  class Product <<Leaf>>
+  class ProductBundle <<Composite>>
+  class ProductCatalog
+  CatalogItem <|.. Product
+  CatalogItem <|.. ProductBundle
+  ProductBundle o-- "1..*" CatalogItem : immutable children
+  ProductCatalog o-- "5" CatalogItem : seeded entries
+ }
+ package model {
+  class QuoteCommand <<record>>
+  class CartLine <<record>>
+  class NormalizedRequest <<record>> {
+   +{static} from(command: QuoteCommand): NormalizedRequest
+  }
+  class CartContext <<record>>
+  class Quote <<immutable>> {
+   quoteId: UUID
+   requestId: String
+   customerId: String
+   subtotal: BigDecimal
+   discount: BigDecimal
+   fees: BigDecimal
+   tax: BigDecimal
+   total: BigDecimal
+   weightKg: BigDecimal
+   createdAt: Instant
+  }
+  class StoredQuote <<record>>
+  QuoteCommand *-- "0..*" CartLine
+  NormalizedRequest *-- "1..*" CartLine
+  CartContext --> NormalizedRequest
+  StoredQuote *-- NormalizedRequest
+  StoredQuote *-- Quote
+ }
+ package pricing {
+  class PricingSettings <<immutable>>
+  interface DiscountStrategy <<Strategy>> {
+  +calculateDiscount(subtotal: BigDecimal): BigDecimal
+  }
+  class NoDiscount
+  class BulkDiscount
+  class PromoDiscount
+  DiscountStrategy <|.. NoDiscount
+  DiscountStrategy <|.. BulkDiscount
+  DiscountStrategy <|.. PromoDiscount
+  interface TaxStrategy <<Strategy>> {
+   +calculateTax(taxableAmount: BigDecimal): BigDecimal
+  }
+  class StandardTaxStrategy
+  TaxStrategy <|.. StandardTaxStrategy
+  abstract class DiscountCreator <<Factory Method>> {
+   {abstract} +createStrategy(): DiscountStrategy
+  }
+  class NoDiscountCreator
+  class BulkDiscountCreator
+  class PromoDiscountCreator
+  class PricingStrategySelector
+  DiscountCreator <|-- NoDiscountCreator
+  DiscountCreator <|-- BulkDiscountCreator
+  DiscountCreator <|-- PromoDiscountCreator
+  DiscountCreator ..> DiscountStrategy : creates
+  NoDiscountCreator ..> NoDiscount : creates
+  BulkDiscountCreator ..> BulkDiscount : creates
+  PromoDiscountCreator ..> PromoDiscount : creates
+  PricingStrategySelector --> "3" DiscountCreator : selects
+  BulkDiscountCreator --> PricingSettings
+  PromoDiscountCreator --> PricingSettings
+  interface CostComponent <<Component>> {
+    +getCost(): BigDecimal
+    +getDescription(): String
+  }
+  class BaseCartCost <<ConcreteComponent>>
+  abstract class CostDecorator <<Decorator>>
+  class GiftWrapDecorator
+  class ExpressShippingDecorator
+  CostComponent <|.. BaseCartCost
+  CostComponent <|.. CostDecorator
+  CostDecorator --> "1" CostComponent : wraps / delegates
+  CostDecorator <|-- GiftWrapDecorator
+  CostDecorator <|-- ExpressShippingDecorator
+ }
+ package validation {
+  abstract class ValidationHandler <<Chain of Responsibility>> {
+   +validate(context: CartContext): CartContext
+   {abstract} #handle(context: CartContext): CartContext
+  }
+  class CartValidationHandler
+  class StockValidationHandler
+  class PromoValidationHandler
+  ValidationHandler --> "0..1" ValidationHandler : next
+  ValidationHandler <|-- CartValidationHandler
+  ValidationHandler <|-- StockValidationHandler
+  ValidationHandler <|-- PromoValidationHandler
+  StockValidationHandler --> ProductCatalog
+  PromoValidationHandler --> PricingSettings
+  ValidationHandler ..> CartContext
+ }
+ package port {
+  interface QuoteStore <<Target>> {
+   +findByRequestId(requestId: String): Optional<StoredQuote>
+   +saveIfAbsent(candidate: StoredQuote): Optional<StoredQuote>
+   +findByCustomerId(customerId: String): List<Quote>
+  }
+  interface QuoteEventPublisher <<Publisher>> {
+    +publish(event: QuoteGeneratedEvent)
+  }
+ }
+ package event {
+  class QuoteGeneratedEvent <<immutable event>>
+ }
+ package exception {
+  class DomainException
+  class InvalidRequestException
+  class ItemNotFoundException
+  class OutOfStockException
+  class InvalidPromoException
+  class RequestIdConflictException
+  DomainException <|-- InvalidRequestException
+  DomainException <|-- ItemNotFoundException
+  DomainException <|-- OutOfStockException
+  DomainException <|-- InvalidPromoException
+  DomainException <|-- RequestIdConflictException
+ }
+}
+package infrastructure {
+ class InMemoryQuoteStore <<Adapter>>
+ class SpringQuoteEventPublisher <<Publisher adapter>>
+ class QuoteAuditListener <<Observer>> {
+  +onQuoteGenerated(event: QuoteGeneratedEvent)
+ }
+ class PricingProperties
+ class ApplicationConfig
+}
+class "ConcurrentHashMap<String, StoredQuote>" as CHM <<JDK adaptee>>
+interface "ApplicationEventPublisher" as SpringPublisher <<Spring>>
+class Clock <<JDK>>
+CartController --> CheckoutService
+CartController ..> QuoteCommand
+GlobalExceptionHandler ..> DomainException
+CheckoutService --> ValidationHandler : chain head
+CheckoutService --> PricingStrategySelector
+CheckoutService --> TaxStrategy
+CheckoutService ..> CostComponent
+CheckoutService ..> BaseCartCost
+CheckoutService ..> GiftWrapDecorator
+CheckoutService ..> ExpressShippingDecorator
+CheckoutService --> QuoteStore
+CheckoutService --> QuoteEventPublisher
+CheckoutService --> Clock
+CheckoutService --> PricingSettings
+CheckoutService ..> NormalizedRequest
+CheckoutService ..> StoredQuote
+QuoteStore ..> StoredQuote
+QuoteEventPublisher ..> QuoteGeneratedEvent
+QuoteStore <|.. InMemoryQuoteStore
+InMemoryQuoteStore *-- CHM
+QuoteEventPublisher <|.. SpringQuoteEventPublisher
+SpringQuoteEventPublisher --> SpringPublisher
+SpringPublisher ..> QuoteAuditListener : event dispatch
+QuoteAuditListener ..> QuoteGeneratedEvent : @EventListener
+ApplicationConfig ..> CheckoutService : wires
+ApplicationConfig ..> PricingProperties
+PricingProperties ..> PricingSettings : binds / validates
+ApplicationConfig ..> ValidationHandler : wires chain
+ApplicationConfig ..> ProductCatalog : seeds
+note bottom of domain
+Pure Java; no Spring, HTTP or persistence implementation imports.
+end note
+@enduml

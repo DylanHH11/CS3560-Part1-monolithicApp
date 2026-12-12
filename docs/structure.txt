@@ -1,0 +1,34 @@
+Proposed source tree (no implementation included; package root com.example.pricing)
+pom.xml
+src/main/java/com/example/pricing/
+  PricingApplication.java
+  web/
+    CartController.java, QuoteRequest.java, CartItemRequest.java, QuoteResponse.java
+    ApiError.java, GlobalExceptionHandler.java
+  application/
+    CheckoutService.java
+  domain/
+    catalog/ CatalogItem.java, Product.java, ProductBundle.java, ProductCatalog.java
+    model/ QuoteCommand.java, CartLine.java, NormalizedRequest.java, CartContext.java, Quote.java, StoredQuote.java
+    pricing/ PricingSettings.java, DiscountStrategy.java, NoDiscount.java, BulkDiscount.java, PromoDiscount.java,
+      TaxStrategy.java, StandardTaxStrategy.java, DiscountCreator.java, NoDiscountCreator.java,
+      BulkDiscountCreator.java, PromoDiscountCreator.java, PricingStrategySelector.java,
+      CostComponent.java, BaseCartCost.java, CostDecorator.java, GiftWrapDecorator.java, ExpressShippingDecorator.java
+    validation/ ValidationHandler.java, CartValidationHandler.java, StockValidationHandler.java, PromoValidationHandler.java
+    port/ QuoteStore.java, QuoteEventPublisher.java
+    event/ QuoteGeneratedEvent.java
+    exception/ DomainException.java, InvalidRequestException.java, ItemNotFoundException.java,
+      OutOfStockException.java, InvalidPromoException.java, RequestIdConflictException.java
+  infrastructure/
+    persistence/ InMemoryQuoteStore.java
+    event/ SpringQuoteEventPublisher.java, QuoteAuditListener.java
+    config/ PricingProperties.java, ApplicationConfig.java
+src/main/resources/
+  application.yml
+  static/index.html, static/style.css, static/app.js
+src/test/java/com/example/pricing/
+  domain/... *Test.java
+  application/... *Test.java
+  infrastructure/... *Test.java
+  web/ QuoteAcceptanceTest.java
+  ... additional acceptance/concurrency/config tests as needed

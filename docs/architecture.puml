@@ -1,0 +1,45 @@
+@startuml
+skinparam componentStyle rectangle
+actor Customer
+node "Browser (presentation only)" as Browser {
+ component "index.html / style.css / app.js" as UI
+}
+node "Single Spring Boot JVM :8080" as App {
+ component "Static resources /" as Static
+ package web {
+  component "CartController\nGlobalExceptionHandler" as Web
+ }
+ package application {
+  component "CheckoutService\nFacade" as Service
+ }
+ package domain {
+  component "Pure Java models, rules, patterns" as Domain
+  interface QuoteStore as Store
+  interface QuoteEventPublisher as Publisher
+ }
+ package infrastructure {
+  component "InMemoryQuoteStore" as Mem
+  component "SpringQuoteEventPublisher" as Spring
+  component "QuoteAuditListener" as Audit
+  component "ApplicationConfig / PricingProperties" as Config
+ }
+ database "ConcurrentHashMap\n(in-process memory only)" as Map
+}
+Customer --> UI
+UI --> Static : GET / and assets
+UI --> Web : same-origin HTTP/JSON\nPOST /api/carts/quotes\nGET /api/quotes?customerId=...
+Web --> Service
+Service --> Domain
+Service --> Store
+Service --> Publisher
+Mem ..|> Store
+Spring ..|> Publisher
+Mem --> Map
+Spring --> Audit : Spring internal event
+Config ..> Domain : constructs rules
+Config ..> Service : wires beans
+note right of App
+One deployable; no remote persistence,
+external API, broker, or frontend server.
+end note
+@enduml

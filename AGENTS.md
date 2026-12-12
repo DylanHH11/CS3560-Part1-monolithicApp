@@ -1,0 +1,11 @@
+# Codex instructions — CS 3560 Part 1
+
+You are implementing the student's approved architecture, not redesigning it. Read README.md, PLAN.md, and all documents in docs/ before editing. The latest user decisions are captured in these specifications; do not use an older context packet. Requirements, business-rules, API, and AC documents are normative; UML is a design input to maintain alongside code. If they genuinely conflict, record the issue and stop only if resolving it requires a material business decision. Otherwise use the documented clarifications and record necessary minor implementation choices.
+
+- Java 17, Maven, pinned compatible Spring Boot 3.x, JUnit 5. One executable application, port 8080; no database, authentication, payment, external APIs, additional business endpoints or frontend framework.
+- Implement the eight named patterns in their actual structural roles. Domain is pure Java with no Spring, HTTP or persistence-specific imports. Use constructor injection, immutable values, explicit monetary arithmetic, and small focused methods. No extra patterns merely for counting.
+- Run stages 01–04 as distinct passes, recording actual prompts, commands, changes, results, and deviations in docs/prompts.md and PLAN.md. Do not fabricate logs, screenshots, results or test coverage.
+- Use `mvn clean verify` as the full automated gate; ensure unit and acceptance suites really run. Run the actual server and smoke tests, recording observed status codes. Browser checks are supplemental; do not claim manual checks you did not perform.
+- Preserve a working baseline commit and tag `initial-llm-baseline` only after gates pass. If Git identity or tools are missing, report the blocker. Never push automatically. Do not start stage 05 until the student approves actual refactoring proposals.
+- After approval refactor existing working code without intentionally degrading the baseline or weakening tests. Re-run gates, update UML/contract/readme and render all four UML diagrams to PNG using local PlantUML (or report unavailable tooling). Do not claim rendering succeeded without files.
+- Stop after each requested overall milestone; no destructive operations, secrets in repo, or unnecessary dependencies. Report exact commit hashes, test totals/failures, unverified checks, and student actions.

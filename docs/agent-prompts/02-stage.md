@@ -1,0 +1,2 @@
+# Stage 02 — Application and infrastructure
+Inputs: architecture, sequence UML, business-rules, AC/test plan. Implement facade, Clock injection, immutable normalized request, global replay check, actual atomic map adapter, event publisher and audit listener, configuration binding/validation and bean wiring. Implement service/adapter/config tests including concurrent idempotency. Preserve domain independence. Run tests; verify event emitted only by winner. Log actual commands/results and update PLAN.

@@ -1,0 +1,193 @@
+openapi: 3.0.3
+info:
+  title: E-Commerce Cart and Pricing Engine
+  version: 1.0.0
+  description: Educational pricing quotes only; no purchases, authentication, or inventory reservation. Exactly two business endpoints.
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/carts/quotes:
+    post:
+      operationId: generateQuote
+      summary: Generate or replay an immutable cart quote
+      description: Normalize valid input and use global requestId for idempotency. Identical normalized replay returns original quote; changed data conflicts. New requests validate catalog, stock and promo before insertion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequest'
+            example:
+              requestId: demo-001
+              customerId: alice
+              items:
+                - itemId: BUNDLE-100
+                  quantity: 1
+              giftWrap: true
+              expressShipping: false
+      responses:
+        '200':
+          description: New quote or identical replay (AC-1, AC-2, AC-5)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quote'
+              example:
+                quoteId: 550e8400-e29b-41d4-a716-446655440000
+                requestId: demo-001
+                customerId: alice
+                subtotal: 120.00
+                discount: 12.00
+                fees: 4.99
+                tax: 9.32
+                total: 122.31
+                weightKg: 1.2
+                createdAt: '2026-12-11T20:00:00Z'
+        '400':
+          description: INVALID_REQUEST, OUT_OF_STOCK, or INVALID_PROMO (AC-4, AC-7)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: {code: INVALID_PROMO, message: Promotional code is invalid or ineligible.}
+        '404':
+          description: ITEM_NOT_FOUND (AC-3)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: {code: ITEM_NOT_FOUND, message: Unknown catalog item SKU-999.}
+        '409':
+          description: REQUEST_ID_CONFLICT (AC-8)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: {code: REQUEST_ID_CONFLICT, message: Request ID already used for different data.}
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/quotes:
+    get:
+      operationId: getQuotes
+      summary: Retrieve only the specified customer's quote history
+      parameters:
+        - name: customerId
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/NonBlankId'
+          example: alice
+      responses:
+        '200':
+          description: Customer quotes sorted by createdAt descending then quoteId ascending; empty array if none (AC-6)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Quote'
+        '400':
+          description: INVALID_REQUEST for missing or blank customerId
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example: {code: INVALID_REQUEST, message: customerId is required.}
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    NonBlankId:
+      type: string
+      minLength: 1
+      pattern: '\S'
+    CartItem:
+      type: object
+      additionalProperties: false
+      required: [itemId, quantity]
+      properties:
+        itemId:
+          type: string
+          minLength: 1
+          pattern: '\S'
+          description: Case-sensitive exact catalog identifier. Unknown IDs return 404.
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+    QuoteRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId, customerId, items]
+      properties:
+        requestId:
+          $ref: '#/components/schemas/NonBlankId'
+        customerId:
+          $ref: '#/components/schemas/NonBlankId'
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/CartItem'
+        promoCode:
+          type: string
+          nullable: true
+          description: Omitted, null, or blank allowed. BULK10 only if eligible. Other values return INVALID_PROMO.
+        giftWrap:
+          type: boolean
+          default: false
+        expressShipping:
+          type: boolean
+          default: false
+    Money:
+      type: number
+      minimum: 0
+      multipleOf: 0.01
+      description: USD decimal, serialized at scale 2; use BigDecimal in Java.
+    Quote:
+      type: object
+      additionalProperties: false
+      required: [quoteId, requestId, customerId, subtotal, discount, fees, tax, total, weightKg, createdAt]
+      properties:
+        quoteId:
+          type: string
+          format: uuid
+        requestId:
+          $ref: '#/components/schemas/NonBlankId'
+        customerId:
+          $ref: '#/components/schemas/NonBlankId'
+        subtotal:
+          $ref: '#/components/schemas/Money'
+        discount:
+          $ref: '#/components/schemas/Money'
+        fees:
+          $ref: '#/components/schemas/Money'
+        tax:
+          $ref: '#/components/schemas/Money'
+        total:
+          $ref: '#/components/schemas/Money'
+        weightKg:
+          type: number
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, OUT_OF_STOCK, INVALID_PROMO, ITEM_NOT_FOUND, REQUEST_ID_CONFLICT, INTERNAL_ERROR]
+        message:
+          type: string
+          minLength: 1
+  responses:
+    InternalError:
+      description: Unexpected internal error; safe generic message without stack trace
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example: {code: INTERNAL_ERROR, message: An unexpected error occurred.}

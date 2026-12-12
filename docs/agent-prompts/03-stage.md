@@ -1,0 +1,2 @@
+# Stage 03 — REST and static UI
+Inputs: openapi.yaml, UI, use cases, sequence and architecture diagrams. Implement thin DTO mapping/controller and centralized errors. Exactly POST /api/carts/quotes and GET /api/quotes with required customerId. Serve index.html/style.css/app.js directly. Strict request typing, real status/error display, no JS pricing/stock logic. Launch actual server, test valid, invalid, replay, conflict and history via HTTP, inspect static assets and run browser checklist if possible. Record actual responses and unresolved manual checks; update PLAN.

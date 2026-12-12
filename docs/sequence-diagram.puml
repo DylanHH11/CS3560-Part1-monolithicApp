@@ -1,0 +1,108 @@
+@startuml
+actor Customer
+participant "Browser\nstatic app.js" as Browser
+participant CartController as Web
+participant GlobalExceptionHandler as Errors
+participant "CheckoutService\nFacade" as Service
+participant NormalizedRequest as Norm
+participant "QuoteStore\nport" as Store
+participant "InMemoryQuoteStore\nAdapter" as Map
+participant "CartValidationHandler" as Cart
+participant "StockValidationHandler" as Stock
+participant "ProductCatalog / CatalogItem\nComposite" as Catalog
+participant "PromoValidationHandler" as Promo
+participant PricingStrategySelector as Selector
+participant "DiscountCreator\nFactory Method" as Creator
+participant "DiscountStrategy\nStrategy" as Discount
+participant "CostComponent / decorators\nDecorator" as Cost
+participant TaxStrategy as Tax
+participant Clock
+participant QuoteEventPublisher as Event
+participant SpringQuoteEventPublisher as Bridge
+participant ApplicationEventPublisher as Spring
+participant "QuoteAuditListener\nObserver" as Audit
+Customer -> Browser : Submit cart with editable requestId
+Browser -> Web : POST /api/carts/quotes
+Web -> Service : generateQuote(command)
+Service -> Norm : from(command)
+alt malformed / structurally invalid
+ Norm --> Service : InvalidRequestException
+ Service --> Errors : domain error
+ Errors --> Browser : 400 INVALID_REQUEST
+else structurally valid
+ Norm --> Service : normalized request
+ Service -> Store : findByRequestId(id)
+ Store -> Map : lookup
+ Map --> Service : existing entry or empty
+ alt existing, equal normalized data
+  Service --> Web : original Quote
+  Web --> Browser : 200 original quote
+ else existing, different data
+  Service --> Errors : conflict
+  Errors --> Browser : 409 REQUEST_ID_CONFLICT
+ else new request ID
+  Service -> Cart : validate(context)
+  Cart -> Stock : validate(context)
+  Stock -> Catalog : resolve all IDs; recursive price/weight/demand
+  alt unknown catalog item
+   Catalog --> Stock : ItemNotFoundException
+   Stock --> Service : validation error
+   Service --> Errors : domain error
+   Errors --> Browser : 404 ITEM_NOT_FOUND
+  else known items
+   Catalog --> Stock : resolved items and totals
+   alt insufficient stock or invalid cart invariant
+    Stock --> Service : validation error
+    Service --> Errors : domain error
+    Errors --> Browser : 400 OUT_OF_STOCK / INVALID_REQUEST
+   else stock sufficient
+    Stock -> Promo : validate(resolved context)
+    alt invalid / ineligible promo
+     Promo --> Service : InvalidPromoException
+     Service --> Errors : domain error
+     Errors --> Browser : 400 INVALID_PROMO
+    else valid
+     Promo --> Service : validated CartContext
+     Service -> Selector : select eligible creator
+     Selector -> Creator : createStrategy()
+     Creator --> Selector : concrete DiscountStrategy
+     Selector --> Service : strategy
+     Service -> Discount : calculateDiscount(subtotal)
+     Discount --> Service : rounded discount
+     Service -> Cost : base cost; wrap gift/express if selected
+     Cost -> Cost : delegate to wrapped component(s)
+     Cost --> Service : decorated taxable amount
+     Service -> Tax : calculateTax(taxableAmount)
+     Tax --> Service : rounded tax
+     Service -> Clock : instant()
+     Clock --> Service : createdAt
+     Service -> Service : construct immutable candidate + normalized data
+     Service -> Store : saveIfAbsent(candidate)
+     Store -> Map : ConcurrentHashMap.putIfAbsent(id, candidate)
+     Map --> Service : previous entry or empty
+     alt new insertion wins
+      Service -> Event : publish(QuoteGeneratedEvent)
+      Event -> Bridge : publish(event)
+      Bridge -> Spring : publishEvent(event)
+      Spring -> Audit : @EventListener
+      Audit -> Audit : log quote identifiers
+      Service --> Web : new Quote
+      Web --> Browser : 200
+     else concurrent winner with equal data
+      Service --> Web : winner's original Quote
+      Web --> Browser : 200 replay
+     else concurrent winner with different data
+      Service --> Errors : conflict
+      Errors --> Browser : 409 REQUEST_ID_CONFLICT
+     end
+    end
+   end
+  end
+ end
+end
+note over Service, Store
+On domain validation failure, recheck ID for a concurrently committed entry;
+if present resolve replay/conflict instead. No event for losers or failures.
+end note
+Browser --> Customer : Show actual status, quote or backend error
+@enduml
